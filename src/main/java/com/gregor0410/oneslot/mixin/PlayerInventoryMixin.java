@@ -49,19 +49,53 @@ public class PlayerInventoryMixin {
     }
     @ModifyVariable(method="setStack",at=@At("HEAD"),ordinal = 0, argsOnly = true)
     private int setSlotIndex(int original){
-        return Math.max(original-35,0);
+        return adjustSlotIndex(original);
     }
+    @Inject(method = "setStack",at=@At("HEAD"),cancellable = true)
+    private void onSetStack(int slot, ItemStack stack, CallbackInfo ci) {
+        if (slot<0) {
+            ci.cancel();
+        }
+    }
+
+    private static int adjustSlotIndex(int original) {
+        if (original==0) return 0;
+        if (original>35&&original<40) return original-35;
+        return -1;
+    }
+
     @ModifyVariable(method="removeStack(I)Lnet/minecraft/item/ItemStack;",at=@At("HEAD"),ordinal = 0, argsOnly = true)
     private int setSlotIndex2(int original){
-        return Math.max(original-35,0);
+        return adjustSlotIndex(original);
+    }
+    @Inject(method = "removeStack(I)Lnet/minecraft/item/ItemStack;",at=@At("HEAD"),cancellable = true)
+    private void onRemoveStack(int slot, CallbackInfoReturnable<ItemStack> cir) {
+        if (slot<0) {
+            cir.setReturnValue(ItemStack.EMPTY);
+            cir.cancel();
+        }
     }
     @ModifyVariable(method="removeStack(II)Lnet/minecraft/item/ItemStack;",at=@At("HEAD"),ordinal = 0, argsOnly = true)
     private int setSlotIndex3(int original){
-        return Math.max(original-35,0);
+        return adjustSlotIndex(original);
+    }
+    @Inject(method = "removeStack(II)Lnet/minecraft/item/ItemStack;",at=@At("HEAD"),cancellable = true)
+    private void onRemoveStack2(int slot, int amount, CallbackInfoReturnable<ItemStack> cir) {
+        if (slot<0) {
+            cir.setReturnValue(ItemStack.EMPTY);
+            cir.cancel();
+        }
     }
     @ModifyVariable(method="getStack",at=@At("HEAD"),ordinal = 0, argsOnly = true)
     private int setSlotIndex4(int original){
-        return Math.max(original-35,0);
+        return adjustSlotIndex(original);
+    }
+    @Inject(method = "getStack",at=@At("HEAD"),cancellable = true)
+    private void onGetStack(int slot, CallbackInfoReturnable<ItemStack> cir) {
+        if (slot<0) {
+            cir.setReturnValue(ItemStack.EMPTY);
+            cir.cancel();
+        }
     }
     @Inject(method="<init>",at=@At("TAIL"))
     private void onInit(CallbackInfo ci) {

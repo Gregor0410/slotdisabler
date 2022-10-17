@@ -18,7 +18,7 @@
     "oneslot.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.14.9",
+    "fabricloader": ">=0.13.0",
     "minecraft": "1.16.1"
   }
 }
