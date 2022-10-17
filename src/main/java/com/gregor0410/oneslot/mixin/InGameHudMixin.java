@@ -14,9 +14,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(InGameHud.class)
 public abstract class InGameHudMixin extends DrawableHelper {
-    @Shadow protected abstract void renderHotbarItem(int x, int y, float tickDelta, PlayerEntity player, ItemStack stack, int seed);
 
-    @Shadow protected abstract void renderHotbar(float tickDelta, MatrixStack matrices);
+    @Shadow protected abstract void renderHotbarItem(int i, int j, float f, PlayerEntity playerEntity, ItemStack itemStack);
 
     @ModifyConstant(method = "renderHotbar",constant = @Constant(intValue = 9))
     private int setHotbarSize(int original) {
@@ -26,9 +25,9 @@ public abstract class InGameHudMixin extends DrawableHelper {
     private ItemStack preventOffhandRender(PlayerEntity instance){
         return ItemStack.EMPTY;
     }
-    @Redirect(method = "renderHotbar", at = @At(value = "INVOKE",ordinal = 0, target = "Lnet/minecraft/client/gui/hud/InGameHud;renderHotbarItem(IIFLnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/item/ItemStack;I)V"))
-    private void centerSlot(InGameHud instance, int x, int y, float tickDelta, PlayerEntity player, ItemStack stack, int seed){
-        this.renderHotbarItem(x+80,y,tickDelta,player,stack,seed);
+    @Redirect(method = "renderHotbar", at = @At(value = "INVOKE",ordinal = 0, target = "Lnet/minecraft/client/gui/hud/InGameHud;renderHotbarItem(IIFLnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/item/ItemStack;)V"))
+    private void centerSlot(InGameHud instance, int i, int j, float f, PlayerEntity playerEntity, ItemStack itemStack){
+        this.renderHotbarItem(i+80,j,f,playerEntity,itemStack);
     }
     @Redirect(method="renderHotbar",at=@At(value="INVOKE",ordinal=1,target="Lnet/minecraft/client/gui/hud/InGameHud;drawTexture(Lnet/minecraft/client/util/math/MatrixStack;IIIIII)V"))
     private void centerSlotSelect(InGameHud instance, MatrixStack matrices, int x, int y, int u, int v, int width, int height){
