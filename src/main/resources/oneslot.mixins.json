@@ -4,13 +4,14 @@
   "package": "com.gregor0410.oneslot.mixin",
   "compatibilityLevel": "JAVA_8",
   "mixins": [
-    "PlayerInventoryMixin",
+    "InputSlotFillerMixin",
     "SlotMixin",
     "access.SlotAccess"
   ],
   "client": [
     "HandledScreenMixin",
     "InGameHudMixin",
+    "PlayerInventoryMixin",
     "MinecraftClientMixin"
   ],
   "injectors": {

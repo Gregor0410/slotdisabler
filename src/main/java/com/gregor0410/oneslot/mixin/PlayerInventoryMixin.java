@@ -1,13 +1,11 @@
 package com.gregor0410.oneslot.mixin;
 
 import com.google.common.collect.ImmutableList;
+import com.gregor0410.oneslot.Oneslot;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.collection.DefaultedList;
-import org.spongepowered.asm.mixin.Final;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Mutable;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -28,78 +26,41 @@ public class PlayerInventoryMixin {
 
     @Inject(method = "isValidHotbarIndex",at=@At("HEAD"),cancellable = true)
     private static void onIsValidHotbarIndex(int index, CallbackInfoReturnable<Boolean> cir) {
-        cir.setReturnValue(index==0);
+        cir.setReturnValue(index<Oneslot.hotbarSize);
     }
     @Inject(method = "getHotbarSize",at=@At("HEAD"),cancellable = true)
     private static void onGetHotbarSize(CallbackInfoReturnable<Integer> cir) {
-        cir.setReturnValue(1);
+        cir.setReturnValue(Oneslot.hotbarSize);
     }
 
     @ModifyConstant(method="<init>",constant=@Constant(intValue=36))
     private int setInventorySize(int original) {
-        return 1;
+        return Math.max(Oneslot.config.inventorySize-1,1);
     }
+
     @ModifyConstant(method="getSwappableHotbarSlot",constant=@Constant(intValue=9))
     private int setHotbarSize(int original) {
-        return 1;
+        return Oneslot.hotbarSize;
     }
-    @Inject(method = "scrollInHotbar",at=@At("HEAD"),cancellable = true)
-    private void onScrollInHotbar(double scrollAmount, CallbackInfo ci) {
-        ci.cancel();
-    }
-    @ModifyVariable(method="setStack",at=@At("HEAD"),ordinal = 0, argsOnly = true)
-    private int setSlotIndex(int original){
-        return adjustSlotIndex(original);
-    }
-    @Inject(method = "setStack",at=@At("HEAD"),cancellable = true)
-    private void onSetStack(int slot, ItemStack stack, CallbackInfo ci) {
-        if (slot<0) {
-            ci.cancel();
-        }
+    @ModifyConstant(method="getOccupiedSlotWithRoomForStack",constant=@Constant(intValue=40))
+    private int adjustOffhandIndex(int original) {
+        return this.main.size() + this.armor.size();
     }
 
-    private static int adjustSlotIndex(int original) {
-        if (original==0) return 0;
-        if (original>35&&original<40) return original-35;
-        return -1;
+    @ModifyConstant(method="scrollInHotbar",constant=@Constant(intValue=9))
+    private int setHotbarSize2(int original) {
+        return Oneslot.hotbarSize;
     }
 
-    @ModifyVariable(method="removeStack(I)Lnet/minecraft/item/ItemStack;",at=@At("HEAD"),ordinal = 0, argsOnly = true)
-    private int setSlotIndex2(int original){
-        return adjustSlotIndex(original);
+    @Inject(method="size",at=@At("HEAD"),cancellable = true)
+    private void setSize(CallbackInfoReturnable<Integer> cir){
+        cir.setReturnValue(this.main.size()+this.armor.size()+ (Oneslot.offhandEnabled ? 1 : 0));
     }
-    @Inject(method = "removeStack(I)Lnet/minecraft/item/ItemStack;",at=@At("HEAD"),cancellable = true)
-    private void onRemoveStack(int slot, CallbackInfoReturnable<ItemStack> cir) {
-        if (slot<0) {
-            cir.setReturnValue(ItemStack.EMPTY);
-            cir.cancel();
-        }
-    }
-    @ModifyVariable(method="removeStack(II)Lnet/minecraft/item/ItemStack;",at=@At("HEAD"),ordinal = 0, argsOnly = true)
-    private int setSlotIndex3(int original){
-        return adjustSlotIndex(original);
-    }
-    @Inject(method = "removeStack(II)Lnet/minecraft/item/ItemStack;",at=@At("HEAD"),cancellable = true)
-    private void onRemoveStack2(int slot, int amount, CallbackInfoReturnable<ItemStack> cir) {
-        if (slot<0) {
-            cir.setReturnValue(ItemStack.EMPTY);
-            cir.cancel();
-        }
-    }
-    @ModifyVariable(method="getStack",at=@At("HEAD"),ordinal = 0, argsOnly = true)
-    private int setSlotIndex4(int original){
-        return adjustSlotIndex(original);
-    }
-    @Inject(method = "getStack",at=@At("HEAD"),cancellable = true)
-    private void onGetStack(int slot, CallbackInfoReturnable<ItemStack> cir) {
-        if (slot<0) {
-            cir.setReturnValue(ItemStack.EMPTY);
-            cir.cancel();
-        }
-    }
+
     @Inject(method="<init>",at=@At("TAIL"))
     private void onInit(CallbackInfo ci) {
-        this.combinedInventory = ImmutableList.of(this.main, this.armor);
+        if(!Oneslot.offhandEnabled) {
+            this.combinedInventory = ImmutableList.of(this.main, this.armor);
+        }
     }
-
 }

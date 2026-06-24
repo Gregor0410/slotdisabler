@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "oneslot",
   "version": "${version}",
-  "name": "Oneslot",
+  "name": "SlotDisabler",
   "description": "",
   "authors": [],
   "contact": {},
@@ -14,11 +14,17 @@
       "com.gregor0410.oneslot.Oneslot"
     ]
   },
+  "custom": {
+    "speedrunapi": {
+      "config": "com.gregor0410.oneslot.OneslotConfig"
+    }
+  },
   "mixins": [
     "oneslot.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.13.0",
-    "minecraft": "1.16.1"
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.16.1",
+    "speedrunapi": ">=2.0-beta.1"
   }
 }
